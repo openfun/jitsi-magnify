@@ -55,6 +55,15 @@ class RoomViewSet(
             if not settings.ALLOW_UNREGISTERED_ROOMS:
                 raise
             slug = slugify(self.kwargs["pk"])
+            # Refuse names reserved for registered rooms and meetings in Jitsi
+            prefix = settings.JITSI_ROOM_PREFIX.replace("-", "").lower()
+            if slug.startswith(prefix):
+                try:
+                    uuid.UUID(slug[len(prefix) :])
+                except ValueError:
+                    pass
+                else:
+                    raise
             data = {
                 "id": None,
                 "jitsi": {
